@@ -2,6 +2,12 @@
 
 import { useState } from "react";
 import { CheckCircle2, RotateCcw, Sparkles, Volume2, VolumeX, X, XCircle } from "lucide-react";
+import {
+  ALL_PIP_MOODS,
+  PIP_MOOD_DESCRIPTIONS,
+  PIP_MOOD_LABELS,
+  PipMascot,
+} from "@/components/pip/PipMascot";
 import type { BureauSettingsDTO, BureauStateDTO } from "@/lib/schemas";
 
 interface SettingsModalProps {
@@ -161,6 +167,32 @@ export function SettingsModal({
                 <span>Clerk: <strong className="text-ink">{capabilities.clerkModel}</strong></span>
                 <span>Research: <strong className="text-ink">{capabilities.deepResearchAgent}</strong></span>
               </div>
+            </div>
+          </div>
+
+          {/* Meet Pip — Bureau Mood Gallery */}
+          <div className="rounded-2xl border border-ink/15 bg-parchment p-4 space-y-3">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-wider text-ink-muted font-semibold">
+                Meet Pip • Bureau Mood Gallery
+              </p>
+              <p className="text-[11px] text-ink-muted">
+                Pip changes stances across the bureau depending on what you&apos;re planning together.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              {ALL_PIP_MOODS.map((m) => (
+                <div
+                  key={m}
+                  title={PIP_MOOD_DESCRIPTIONS[m]}
+                  className="flex flex-col items-center rounded-2xl border border-ink/15 bg-cream/80 p-2 text-center"
+                >
+                  <PipMascot mood={m} size="sm" variant="sticker" />
+                  <span className="mt-1 font-display text-[11px] font-semibold leading-tight text-ink">
+                    {PIP_MOOD_LABELS[m]}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
 

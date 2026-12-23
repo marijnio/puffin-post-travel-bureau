@@ -2,6 +2,7 @@
 
 import { ExternalLink, Globe, MapPin } from "lucide-react";
 import { ActivityPills } from "@/components/counter/ActivityPills";
+import { PipMascot } from "@/components/pip/PipMascot";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import type { ChatMessageDTO, PartnerKey } from "@/lib/schemas";
 
@@ -52,10 +53,10 @@ export function DialogueCard({
   const mapsCitations = message.citations.filter((c) => c.sourceType === "maps");
 
   return (
-    <div className="relative pt-3">
-      {/* Floating retro dialogue name tag */}
-      <div className="absolute top-0 left-3 z-10 inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-teal px-2.5 py-0.5 font-display text-[11px] font-semibold tracking-wide text-parchment shadow-[1px_2px_0_rgba(44,38,35,0.2)]">
-        <span className="inline-block h-1.5 w-1.5 rounded-full bg-mustard" />
+    <div className="relative pt-4">
+      {/* Floating retro dialogue name tag with per-message Pip expression avatar */}
+      <div className="absolute top-0 left-3 z-10 inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-teal pl-1 pr-2.5 py-0.5 font-display text-[11px] font-semibold tracking-wide text-parchment shadow-[1px_2px_0_rgba(44,38,35,0.2)]">
+        <PipMascot mood={message.mood ?? "welcoming"} size="xs" variant="avatar" />
         Pip • Travel Clerk
       </div>
 

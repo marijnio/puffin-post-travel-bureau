@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeftRight, Compass, Sparkles } from "lucide-react";
+import { ArrowLeftRight, Sparkles } from "lucide-react";
+import { PipMascot } from "@/components/pip/PipMascot";
 import { BoardingPassCard } from "@/components/trips/BoardingPassCard";
 import type { PartnerKey, StampValue, TripProposalDTO } from "@/lib/schemas";
 
@@ -55,8 +56,8 @@ export function TripBoard({
   if (trips.length === 0) {
     return (
       <div className="bureau-card rounded-3xl p-8 text-center">
-        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full border-2 border-ink bg-mustard-soft">
-          <Compass className="w-7 h-7 text-teal-dark" />
+        <div className="mx-auto mb-2 flex justify-center">
+          <PipMascot mood="welcoming" size="lg" variant="sticker" />
         </div>
         <h3 className="font-display text-2xl font-semibold text-ink">
           Your brochure rack is waiting!

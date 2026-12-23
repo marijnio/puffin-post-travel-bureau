@@ -1,6 +1,7 @@
 "use client";
 
 import { Star } from "lucide-react";
+import { PipMascot } from "@/components/pip/PipMascot";
 import {
   BUDGET_LABELS,
   STAMP_LABELS,
@@ -33,8 +34,11 @@ export function CompareMatrix({
 
   if (trips.length < 2) {
     return (
-      <div className="bureau-card rounded-3xl p-8 text-center text-sm text-ink-muted">
-        Save or load at least two trip brochures to compare them side by side.
+      <div className="bureau-card rounded-3xl p-8 text-center flex flex-col items-center gap-3">
+        <PipMascot mood="thinking" size="lg" variant="sticker" />
+        <p className="text-sm text-ink-muted max-w-sm">
+          Save or load at least two trip brochures so Pip can lay them out side by side for you.
+        </p>
       </div>
     );
   }
@@ -132,16 +136,27 @@ export function CompareMatrix({
     },
     {
       label: "Partner Stamps",
-      render: (t) => (
-        <div className="flex flex-wrap gap-1.5 text-[11px] font-display font-semibold">
-          <span className="rounded-md border border-teal/40 bg-teal-soft px-2 py-0.5 text-teal-dark">
-            {partnerAName}: {stampFor(t, "partner_a")}
-          </span>
-          <span className="rounded-md border border-coral/40 bg-coral-soft px-2 py-0.5 text-coral">
-            {partnerBName}: {stampFor(t, "partner_b")}
-          </span>
-        </div>
-      ),
+      render: (t) => {
+        const a = stampFor(t, "partner_a");
+        const b = stampFor(t, "partner_b");
+        const isMutual = a === STAMP_LABELS.loved_it && b === STAMP_LABELS.loved_it;
+        return (
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-display font-semibold">
+            {isMutual && (
+              <span className="inline-flex items-center gap-1 rounded-full border-1.5 border-ink bg-mustard pl-1 pr-2 py-0.5 text-ink">
+                <PipMascot mood="celebrating" size="xs" variant="avatar" />
+                Mutual Match!
+              </span>
+            )}
+            <span className="rounded-md border border-teal/40 bg-teal-soft px-2 py-0.5 text-teal-dark">
+              {partnerAName}: {a}
+            </span>
+            <span className="rounded-md border border-coral/40 bg-coral-soft px-2 py-0.5 text-coral">
+              {partnerBName}: {b}
+            </span>
+          </div>
+        );
+      },
     },
   ];
 

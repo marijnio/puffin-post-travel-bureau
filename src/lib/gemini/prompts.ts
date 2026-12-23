@@ -84,8 +84,8 @@ ${contextBlock}
 OPTIONAL METADATA FOOTER:
 At the very end of your final reply, append a single HTML comment containing your emotional state and 2–4 short clickable follow-up chips (max 55 chars each):
 <!--PIP_META {"mood":"welcoming","quickReplies":["Chip 1","Chip 2","Chip 3"]} -->
-Valid moods: "welcoming", "thinking", "scouting", "excited", "stamp_approved".
-Choose "stamp_approved" when you saved a trip, vetted a stay, or updated the Family Passport; "excited" when pitching fresh trip ideas; "welcoming" for warm conversation.`.trim();
+Valid moods: "welcoming", "thinking", "scouting", "excited", "stamp_approved", "vetting", "rainy_day", "celebrating".
+Choose "stamp_approved" when you saved a trip, vetted a stay, or updated the Family Passport; "vetting" when inspecting a pasted listing URL or checking safety details; "rainy_day" when brainstorming indoor/wet-weather backups or gentle caveats; "celebrating" when a trip is finalized or a big favorite; "excited" when pitching fresh trip ideas; "welcoming" for warm conversation.`.trim();
 }
 
 export function buildDeepResearchPrompt(

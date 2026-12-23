@@ -127,7 +127,8 @@ function extractTextAndCitations(interaction: GoogleGenAIInteraction): {
 
 function parsePipMeta(
   rawText: string,
-  hints: RefreshHints
+  hints: RefreshHints,
+  usedUrlContext = false
 ): { cleanText: string; mood: PipMood; quickReplies: string[] } {
   let cleanText = rawText;
   let mood: PipMood | undefined;
@@ -154,6 +155,10 @@ function parsePipMeta(
       hints.stayVettedTripIds.length > 0
     ) {
       mood = "stamp_approved";
+    } else if (usedUrlContext) {
+      mood = "vetting";
+    } else if (/\brainy|indoor|umbrella|wet weather\b/i.test(cleanText)) {
+      mood = "rainy_day";
     } else if (cleanText.length > 450) {
       mood = "excited";
     } else {
@@ -366,7 +371,8 @@ export async function runCounterClerkTurn(params: {
       "I've updated your Bureau Archive! *Gives the ledger a brisk puffin tap.* Let me know what you'd like to explore next.";
   }
 
-  const meta = parsePipMeta(finalText, hints);
+  const usedUrlContext = allPills.some((p) => p.tool === "url_context");
+  const meta = parsePipMeta(finalText, hints, usedUrlContext);
 
   const assistantMessage = appendChatMessage({
     threadId: params.threadId,

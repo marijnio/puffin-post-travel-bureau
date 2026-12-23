@@ -1,6 +1,7 @@
 "use client";
 
 import { Car, Check, Heart, Home, Sparkles, Star, X } from "lucide-react";
+import { PipMascot } from "@/components/pip/PipMascot";
 import {
   BUDGET_LABELS,
   STAMP_LABELS,
@@ -41,6 +42,7 @@ export function BoardingPassCard({
   const stampA = trip.stamps.find((s) => s.partnerKey === "partner_a")?.stamp ?? null;
   const stampB = trip.stamps.find((s) => s.partnerKey === "partner_b")?.stamp ?? null;
   const myStamp = activePartner === "partner_a" ? stampA : stampB;
+  const isMutualLove = stampA === "loved_it" && stampB === "loved_it";
   const needsStopover = trip.driveTimeHours > maxDriveHoursPerDay;
 
   return (
@@ -135,7 +137,13 @@ export function BoardingPassCard({
 
         {/* Partner Rubber Stamps Row */}
         {(stampA || stampB) && (
-          <div className="mt-3.5 flex flex-wrap gap-2">
+          <div className="mt-3.5 flex flex-wrap items-center gap-2">
+            {isMutualLove && (
+              <span className="stamp-pop inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-mustard pl-1 pr-2.5 py-0.5 font-display text-[11px] font-bold text-ink shadow-[1px_2px_0_rgba(44,38,35,0.2)]">
+                <PipMascot mood="celebrating" size="xs" variant="avatar" />
+                Mutual Match!
+              </span>
+            )}
             {stampA && (
               <span
                 className={`stamp-pop inline-flex items-center gap-1 rounded-md border-2 border-dashed px-2 py-0.5 font-display text-[11px] font-bold tracking-wider -rotate-3 ${STAMP_STYLE[stampA]}`}

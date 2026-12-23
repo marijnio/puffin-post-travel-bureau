@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Plus, Save, Stamp, Trash2, Users, X } from "lucide-react";
+import { PipMascot } from "@/components/pip/PipMascot";
 import type { BudgetTier, FamilyDossier, PastTrip, Traveler } from "@/lib/schemas";
 
 interface FamilyPassportProps {
@@ -149,14 +150,21 @@ export function FamilyPassport({ dossier, onSave }: FamilyPassportProps) {
     <form onSubmit={handleSave} className="space-y-5 pb-6">
       {/* Passport Cover Header */}
       <div className="rounded-3xl border-2 border-ink bg-teal px-5 py-4 text-parchment shadow-[4px_4px_0_rgba(44,38,35,0.16)] flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-mustard">
-            Puffin Post Travel Bureau • Official Record
-          </p>
-          <h3 className="font-display text-2xl font-semibold">Family Passport</h3>
-          <p className="text-xs text-parchment/85">
-            Pip reads this before every reply &amp; updates it automatically when you share new preferences in chat.
-          </p>
+        <div className="flex items-center gap-3.5 min-w-0">
+          <PipMascot
+            mood={savedFlag ? "stamp_approved" : "welcoming"}
+            size="sm"
+            variant="medallion"
+          />
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-mustard">
+              Puffin Post Travel Bureau • Official Record
+            </p>
+            <h3 className="font-display text-2xl font-semibold">Family Passport</h3>
+            <p className="text-xs text-parchment/85">
+              Pip reads this before every reply &amp; updates it automatically when you share new preferences in chat.
+            </p>
+          </div>
         </div>
         <button
           type="submit"

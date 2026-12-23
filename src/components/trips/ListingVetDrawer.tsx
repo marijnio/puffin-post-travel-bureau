@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { Link2, ShieldCheck, X } from "lucide-react";
 import { ActivityPills } from "@/components/counter/ActivityPills";
+import { PipMascot } from "@/components/pip/PipMascot";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
-import type { ActivityPill, PartnerKey, TripProposalDTO } from "@/lib/schemas";
+import type { ActivityPill, PartnerKey, PipMood, TripProposalDTO } from "@/lib/schemas";
 
 interface ListingVetDrawerProps {
   trip: TripProposalDTO;
@@ -27,6 +28,14 @@ export function ListingVetDrawer({
   const [error, setError] = useState<string | null>(null);
   const [resultSummary, setResultSummary] = useState<string | null>(null);
   const [pills, setPills] = useState<ActivityPill[]>([]);
+
+  const pipMood: PipMood = loading
+    ? "vetting"
+    : error
+      ? "rainy_day"
+      : resultSummary
+        ? "stamp_approved"
+        : "vetting";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,14 +71,17 @@ export function ListingVetDrawer({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-end bg-ink/40 backdrop-blur-[2px]">
       <div className="flex h-full w-full max-w-md flex-col border-l-2 border-ink bg-cream shadow-2xl">
-        <div className="flex items-center justify-between gap-3 border-b-2 border-ink bg-parchment px-5 py-4">
-          <div className="min-w-0">
-            <p className="font-mono text-[10px] uppercase tracking-wider text-coral font-semibold">
-              Drop a Listing on the Counter
-            </p>
-            <h3 className="font-display text-lg font-semibold text-ink truncate">
-              Vet Stay for {trip.code}
-            </h3>
+        <div className="flex items-center justify-between gap-3 border-b-2 border-ink bg-parchment px-5 py-3.5">
+          <div className="flex items-center gap-3 min-w-0">
+            <PipMascot mood={pipMood} size="sm" variant="medallion" />
+            <div className="min-w-0">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-coral font-semibold">
+                Drop a Listing on the Counter
+              </p>
+              <h3 className="font-display text-lg font-semibold text-ink truncate">
+                Vet Stay for {trip.code}
+              </h3>
+            </div>
           </div>
           <button
             type="button"

@@ -12,6 +12,9 @@ export const PipMoodSchema = z.enum([
   "scouting",
   "excited",
   "stamp_approved",
+  "vetting",
+  "rainy_day",
+  "celebrating",
 ]);
 export type PipMood = z.infer<typeof PipMoodSchema>;
 

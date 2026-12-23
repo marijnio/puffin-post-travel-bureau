@@ -27,6 +27,7 @@ interface CounterPaneProps {
   activePartner: PartnerKey;
   partnerAName: string;
   partnerBName: string;
+  soundEnabled: boolean;
   tripContext: TripProposalDTO | null;
   draftOverride: string;
   errorBanner: string | null;
@@ -48,6 +49,7 @@ export function CounterPane({
   clerkModel,
   partnerAName,
   partnerBName,
+  soundEnabled,
   tripContext,
   draftOverride,
   errorBanner,
@@ -73,6 +75,11 @@ export function CounterPane({
   }, [messages.length, isSending]);
 
   const hasUrl = URL_REGEX.test(draft);
+  const displayMood: PipMood = isSending
+    ? "thinking"
+    : hasUrl
+      ? "vetting"
+      : mood;
 
   const latestAssistantId = [...messages]
     .reverse()
@@ -93,7 +100,12 @@ export function CounterPane({
     >
       {/* Counter Desk Top — Pip Portrait & Mood */}
       <div className="flex items-center gap-3 border-b-2 border-ink bg-parchment px-4 py-3">
-        <PipMascot mood={isSending ? "thinking" : mood} size="md" />
+        <PipMascot
+          mood={displayMood}
+          size="md"
+          interactive
+          soundEnabled={soundEnabled}
+        />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
             <h2 className="font-display text-lg font-semibold leading-tight text-ink">
@@ -106,14 +118,14 @@ export function CounterPane({
           <p className="mt-0.5 text-xs font-medium text-teal-dark flex items-center gap-1.5">
             <span
               className={`inline-block h-2 w-2 rounded-full ${
-                mood === "scouting"
+                displayMood === "scouting" || displayMood === "celebrating"
                   ? "bg-coral animate-pulse"
-                  : isSending
+                  : isSending || displayMood === "vetting"
                     ? "bg-mustard animate-pulse"
                     : "bg-sage"
               }`}
             />
-            {isSending ? "Checking the ledger…" : PIP_MOOD_LABELS[mood]}
+            {PIP_MOOD_LABELS[displayMood]}
           </p>
         </div>
         <button

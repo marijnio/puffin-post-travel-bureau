@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { CounterPane } from "@/components/counter/CounterPane";
 import { FamilyPassport } from "@/components/dossier/FamilyPassport";
+import { PipMascot } from "@/components/pip/PipMascot";
 import { BackOfficePanel } from "@/components/research/BackOfficePanel";
 import { SettingsModal } from "@/components/settings/SettingsModal";
 import { CompareMatrix } from "@/components/trips/CompareMatrix";
@@ -53,13 +54,13 @@ export function BureauWorkspace({
   const [draftOverride, setDraftOverride] = useState("");
   const [researchPrefill, setResearchPrefill] = useState("");
   const [showSettings, setShowSettings] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ msg: string; mood?: PipMood } | null>(null);
 
-  const showToast = useCallback((msg: string) => {
-    setToast(msg);
+  const showToast = useCallback((msg: string, toastMood?: PipMood) => {
+    setToast({ msg, mood: toastMood });
     setTimeout(() => {
-      setToast((prev) => (prev === msg ? null : prev));
-    }, 3400);
+      setToast((prev) => (prev?.msg === msg ? null : prev));
+    }, 3800);
   }, []);
 
   // Load saved household partner preference from localStorage
@@ -234,15 +235,29 @@ export function BureauWorkspace({
       body: JSON.stringify({ partnerKey: activePartner, stamp }),
     });
     if (res.ok) {
-      const { stamps } = await res.json();
+      const { stamps } = (await res.json()) as { stamps: TripProposalDTO["stamps"] };
+      const targetTrip = state.trips.find((t) => t.id === tripId);
       setState((prev) => ({
         ...prev,
         trips: prev.trips.map((t) => (t.id === tripId ? { ...t, stamps } : t)),
       }));
-      if (stamp === "loved_it") setMood("excited");
-      else if (stamp === "shortlist") setMood("stamp_approved");
+      const bothLoved =
+        stamps.some((s) => s.partnerKey === "partner_a" && s.stamp === "loved_it") &&
+        stamps.some((s) => s.partnerKey === "partner_b" && s.stamp === "loved_it");
+      if (bothLoved && stamp === "loved_it") {
+        setMood("celebrating");
+        playWarmChime(state.settings.soundEnabled);
+        showToast(
+          `Both ${state.settings.partnerAName} & ${state.settings.partnerBName} loved ${targetTrip?.title ?? "this trip"}! Mutual Match!`,
+          "celebrating"
+        );
+      } else if (stamp === "loved_it") {
+        setMood("excited");
+      } else if (stamp === "shortlist") {
+        setMood("stamp_approved");
+      }
     } else {
-      showToast("Could not save rubber stamp — please retry.");
+      showToast("Could not save rubber stamp — please retry.", "rainy_day");
     }
   };
 
@@ -375,14 +390,14 @@ export function BureauWorkspace({
         <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
           {/* Brand Crest */}
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-2 border-ink bg-teal text-parchment shadow-[2px_2px_0_#2C2623]">
-              <svg viewBox="0 0 28 28" className="w-6 h-6" fill="none">
-                <circle cx="14" cy="14" r="10" fill="#FFFDF7" stroke="#2C2623" strokeWidth="1.8" />
-                <circle cx="11" cy="12" r="1.5" fill="#2C2623" />
-                <circle cx="17" cy="12" r="1.5" fill="#2C2623" />
-                <path d="M10.5 15 L17.5 15 L14 20.5 Z" fill="#E46A4B" stroke="#2C2623" strokeWidth="1.4" />
-                <path d="M8 8 Q14 4 20 8" stroke="#1F7A7A" strokeWidth="3.5" strokeLinecap="round" />
-              </svg>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-ink bg-teal-soft shadow-[2px_2px_0_#2C2623]">
+              <img
+                src="/images/pip/avatar.png"
+                alt="Pip the Puffin"
+                width={40}
+                height={40}
+                className="h-10 w-10 object-contain scale-105"
+              />
             </div>
             <div className="min-w-0">
               <h1 className="font-display text-lg sm:text-xl font-bold leading-none text-ink truncate">
@@ -519,6 +534,7 @@ export function BureauWorkspace({
               activePartner={activePartner}
               partnerAName={state.settings.partnerAName}
               partnerBName={state.settings.partnerBName}
+              soundEnabled={state.settings.soundEnabled}
               tripContext={tripContext}
               draftOverride={draftOverride}
               errorBanner={chatError}
@@ -692,8 +708,11 @@ export function BureauWorkspace({
 
       {/* Cozy Toast Notification */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-2xl border-2 border-ink bg-mustard px-4 py-2.5 font-display text-sm font-semibold text-ink shadow-[3px_4px_0_#2C2623]">
-          {toast}
+        <div className="pip-pop-in fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-2xl border-2 border-ink bg-mustard px-4 py-2.5 font-display text-sm font-semibold text-ink shadow-[3px_4px_0_#2C2623] max-w-md">
+          {toast.mood && (
+            <PipMascot mood={toast.mood} size="sm" variant="sticker" />
+          )}
+          <span>{toast.msg}</span>
         </div>
       )}
 
