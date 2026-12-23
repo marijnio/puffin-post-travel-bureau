@@ -1,0 +1,26 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js build output
+/.next/
+/out/
+
+# Local SQLite database
+/data/*.db
+/data/*.db-shm
+/data/*.db-wal
+/data/*.sqlite*
+
+# Environment files (keep .env.example)
+.env*
+!.env.example
+
+# Misc
+.DS_Store
+*.pem
+*.log
+*.tsbuildinfo
+next-env.d.ts
+/drizzle/
