@@ -137,7 +137,7 @@ export function TripBoard({
       </div>
 
       {/* Responsive Boarding Pass Grid */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 @[740px]:grid-cols-2 gap-4">
         {filtered.map((trip) => (
           <BoardingPassCard
             key={trip.id}

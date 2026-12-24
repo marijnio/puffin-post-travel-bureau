@@ -11,7 +11,10 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { CounterPane } from "@/components/counter/CounterPane";
+import {
+  CounterPane,
+  type CounterWidthMode,
+} from "@/components/counter/CounterPane";
 import { FamilyPassport } from "@/components/dossier/FamilyPassport";
 import { PipMascot } from "@/components/pip/PipMascot";
 import { BackOfficePanel } from "@/components/research/BackOfficePanel";
@@ -43,6 +46,8 @@ export function BureauWorkspace({
   const [activePartner, setActivePartner] = useState<PartnerKey>("partner_a");
   const [activeTab, setActiveTab] = useState<ArchiveTab>("board");
   const [mobileView, setMobileView] = useState<"archive" | "counter">("archive");
+  const [counterWidth, setCounterWidth] = useState<CounterWidthMode>("standard");
+  const [lastSplitWidth, setLastSplitWidth] = useState<"standard" | "wide">("standard");
   const [selectedTripId, setSelectedTripId] = useState<string | null>(null);
   const [compareIds, setCompareIds] = useState<string[]>(
     initialState.trips.slice(0, 2).map((t) => t.id)
@@ -74,6 +79,58 @@ export function BureauWorkspace({
       // ignore storage errors
     }
   }, []);
+
+  // Load saved desktop counter width mode from localStorage
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("puffin-counter-width");
+      if (saved === "standard" || saved === "wide") {
+        setCounterWidth(saved);
+        setLastSplitWidth(saved);
+      } else if (saved === "maximized") {
+        setCounterWidth("maximized");
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const changeCounterWidth = useCallback(
+    (mode: CounterWidthMode) => {
+      setCounterWidth(mode);
+      if (mode !== "maximized") {
+        setLastSplitWidth(mode);
+      }
+      playPaperRustle(state.settings.soundEnabled);
+      try {
+        window.localStorage.setItem("puffin-counter-width", mode);
+      } catch {
+        // ignore storage errors
+      }
+    },
+    [state.settings.soundEnabled]
+  );
+
+  // Restore split view when pressing Escape while maximized (unless typing or in Settings modal)
+  useEffect(() => {
+    if (counterWidth !== "maximized" || showSettings) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      const el = document.activeElement as HTMLElement | null;
+      if (
+        el &&
+        (el.tagName === "INPUT" ||
+          el.tagName === "TEXTAREA" ||
+          el.tagName === "SELECT" ||
+          el.isContentEditable)
+      ) {
+        return;
+      }
+      changeCounterWidth(lastSplitWidth);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [counterWidth, showSettings, lastSplitWidth, changeCounterWidth]);
 
   const switchPartner = (key: PartnerKey) => {
     setActivePartner(key);
@@ -415,6 +472,9 @@ export function BureauWorkspace({
               <button
                 type="button"
                 onClick={() => {
+                  if (counterWidth === "maximized") {
+                    changeCounterWidth(lastSplitWidth);
+                  }
                   setActiveTab("backoffice");
                   setSelectedTripId(null);
                   setMobileView("archive");
@@ -518,12 +578,20 @@ export function BureauWorkspace({
 
       {/* Main Split-Pane Living Bureau Workspace */}
       <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-4 sm:px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-[410px_1fr] xl:grid-cols-[430px_1fr] gap-5 items-start">
+        <div
+          className={
+            counterWidth === "maximized"
+              ? "grid grid-cols-1 gap-5 items-start"
+              : counterWidth === "wide"
+                ? "grid grid-cols-1 lg:grid-cols-[minmax(540px,58%)_1fr] xl:grid-cols-[minmax(640px,56%)_1fr] gap-5 items-start"
+                : "grid grid-cols-1 lg:grid-cols-[430px_1fr] xl:grid-cols-[440px_1fr] gap-5 items-start"
+          }
+        >
           {/* LEFT: The Counter (Agentic AI Clerk) */}
           <div
             className={`${
               mobileView === "counter" ? "block" : "hidden"
-            } lg:block lg:sticky lg:top-[76px] lg:h-[calc(100vh-96px)]`}
+            } lg:block lg:sticky lg:top-[76px] lg:h-[calc(100vh-96px)] min-w-0`}
           >
             <CounterPane
               messages={state.chatMessages}
@@ -535,14 +603,19 @@ export function BureauWorkspace({
               partnerAName={state.settings.partnerAName}
               partnerBName={state.settings.partnerBName}
               soundEnabled={state.settings.soundEnabled}
+              counterWidth={counterWidth}
               tripContext={tripContext}
               draftOverride={draftOverride}
               errorBanner={chatError}
+              onChangeCounterWidth={changeCounterWidth}
               onClearDraftOverride={() => setDraftOverride("")}
               onClearTripContext={() => setTripContextId(null)}
               onSend={handleSendChat}
               onResetThread={handleResetThread}
               onPromoteToBackOffice={(prompt) => {
+                if (counterWidth === "maximized") {
+                  changeCounterWidth(lastSplitWidth);
+                }
                 setResearchPrefill(prompt);
                 setActiveTab("backoffice");
                 setSelectedTripId(null);
@@ -556,7 +629,9 @@ export function BureauWorkspace({
           <div
             className={`${
               mobileView === "archive" ? "block" : "hidden"
-            } lg:block space-y-4 min-w-0`}
+            } ${
+              counterWidth === "maximized" ? "lg:hidden" : "lg:block"
+            } space-y-4 min-w-0 @container`}
           >
             {/* Archive Tab Navigation */}
             <nav

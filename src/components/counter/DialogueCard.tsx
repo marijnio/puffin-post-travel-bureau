@@ -61,7 +61,7 @@ export function DialogueCard({
       </div>
 
       {/* Chunky cream dialogue card with subtle pointer tail */}
-      <div className="relative rounded-2xl rounded-tl-md border-2 border-ink bg-parchment px-4 pb-3.5 pt-5 shadow-[3px_4px_0_rgba(44,38,35,0.14)]">
+      <div className="relative min-w-0 rounded-2xl rounded-tl-md border-2 border-ink bg-parchment px-4 pb-3.5 pt-5 shadow-[3px_4px_0_rgba(44,38,35,0.14)]">
         <ActivityPills pills={message.activityPills} />
         <SafeMarkdown content={message.content} />
 

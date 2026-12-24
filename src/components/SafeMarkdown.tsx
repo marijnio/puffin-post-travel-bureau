@@ -139,8 +139,8 @@ const markdownComponents: Components = {
     );
   },
   table: ({ children }) => (
-    <div className="my-2.5 overflow-x-auto rounded-xl border border-ink/20 bg-cream/60">
-      <table className="w-full border-collapse text-left text-[12.5px]">
+    <div className="my-2.5 max-w-full overflow-x-auto rounded-xl border border-ink/20 bg-cream/60">
+      <table className="w-full border-collapse text-left text-[13px]">
         {children}
       </table>
     </div>
@@ -151,12 +151,12 @@ const markdownComponents: Components = {
   tbody: ({ children }) => <tbody>{children}</tbody>,
   tr: ({ children }) => <tr className="even:bg-parchment/60">{children}</tr>,
   th: ({ children }) => (
-    <th className="px-2.5 py-1.5 font-display font-semibold text-teal-dark whitespace-nowrap">
+    <th className="px-3 py-2 font-display font-semibold text-teal-dark whitespace-nowrap">
       {children}
     </th>
   ),
   td: ({ children }) => (
-    <td className="px-2.5 py-1.5 border-t border-ink/10 align-top">
+    <td className="px-3 py-2 border-t border-ink/10 align-top">
       {children}
     </td>
   ),
@@ -184,7 +184,7 @@ export function SafeMarkdown({ content }: { content: string }) {
   const sanitized = content.replace(PIP_META_COMMENT_REGEX, "").trim();
 
   return (
-    <div className="text-[14px] text-ink break-words">
+    <div className="min-w-0 text-[14px] text-ink break-words">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={markdownComponents}
